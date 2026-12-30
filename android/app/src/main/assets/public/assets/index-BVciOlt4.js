@@ -33010,7 +33010,8 @@ var CapacitorHttpPluginWeb = class extends WebPlugin {
 };
 registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/lib/api.ts
-var NORMALIZED_API_BASE = "".trim().replace(/\/+$/, "");
+var DEFAULT_LIVE_API_BASE = "https://ais-pre-kwvtbjcry23bcohtr7nwl5-154761312444.asia-southeast1.run.app";
+var EXPLICIT_API_BASE = "".trim().replace(/\/+$/, "");
 function isNativeApp() {
 	try {
 		return Capacitor.isNativePlatform();
@@ -33018,13 +33019,17 @@ function isNativeApp() {
 		return false;
 	}
 }
+function getApiBaseUrl() {
+	if (EXPLICIT_API_BASE) return EXPLICIT_API_BASE;
+	return isNativeApp() ? DEFAULT_LIVE_API_BASE : "";
+}
 function hasConfiguredNativeApi() {
-	if (!isNativeApp()) return true;
-	return Boolean(NORMALIZED_API_BASE);
+	return !isNativeApp() || Boolean(getApiBaseUrl());
 }
 function apiUrl(path) {
 	const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-	return NORMALIZED_API_BASE ? `${NORMALIZED_API_BASE}${normalizedPath}` : normalizedPath;
+	const base = getApiBaseUrl();
+	return base ? `${base}${normalizedPath}` : normalizedPath;
 }
 var MISSING_API_BASE_MESSAGE = "Live server URL is not configured in this Android build. Set VITE_API_BASE_URL in GitHub Actions and rebuild the APK.";
 // node_modules/react/cjs/react-jsx-runtime.production.js

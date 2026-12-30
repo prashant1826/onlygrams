@@ -1,7 +1,9 @@
 import { Capacitor } from '@capacitor/core';
 
+const DEFAULT_LIVE_API_BASE =
+  'https://ais-pre-kwvtbjcry23bcohtr7nwl5-154761312444.asia-southeast1.run.app';
 const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
-const NORMALIZED_API_BASE = RAW_API_BASE.trim().replace(/\/+$/, '');
+const EXPLICIT_API_BASE = RAW_API_BASE.trim().replace(/\/+$/, '');
 
 export function isNativeApp(): boolean {
   try {
@@ -12,17 +14,18 @@ export function isNativeApp(): boolean {
 }
 
 export function getApiBaseUrl(): string {
-  return NORMALIZED_API_BASE;
+  if (EXPLICIT_API_BASE) return EXPLICIT_API_BASE;
+  return isNativeApp() ? DEFAULT_LIVE_API_BASE : '';
 }
 
 export function hasConfiguredNativeApi(): boolean {
-  if (!isNativeApp()) return true;
-  return Boolean(NORMALIZED_API_BASE);
+  return !isNativeApp() || Boolean(getApiBaseUrl());
 }
 
 export function apiUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
-  return NORMALIZED_API_BASE ? `${NORMALIZED_API_BASE}${normalizedPath}` : normalizedPath;
+  const base = getApiBaseUrl();
+  return base ? `${base}${normalizedPath}` : normalizedPath;
 }
 
 export const MISSING_API_BASE_MESSAGE =
