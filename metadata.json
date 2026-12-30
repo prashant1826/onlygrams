@@ -1,0 +1,6 @@
+{
+  "name": "OnlyGrams",
+  "description": "Mobile-first Indian macro nutrition tracker with 250+ foods, vegetables, fruits, and snacks, nutrition label photo scanning, water and weight logging, detailed stats, and local-first storage.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

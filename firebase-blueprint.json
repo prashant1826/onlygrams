@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "FoodRecord": {
+      "title": "FoodRecord",
+      "description": "A user's permanently saved custom food product or macro override for a built-in food item. All nutrient values are canonical per 100g (or 100ml).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "barcode": {
+          "type": "string",
+          "maxLength": 14,
+          "pattern": "^[0-9]*$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "dal", "bread", "rice", "tiffin", "dairy", "protein", "sabzi", "vegetable",
+            "fruit", "snack", "nut", "sweet", "oil", "drink", "packaged", "restaurant"
+          ]
+        },
+        "diet": {
+          "type": "string",
+          "enum": ["veg", "egg", "non-veg"]
+        },
+        "state": {
+          "type": "string",
+          "enum": ["raw", "cooked", "packaged", "ready"]
+        },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fiber": { "type": "number" },
+        "sugar": { "type": "number" },
+        "sodiumMg": { "type": "number" },
+        "defaultServingLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "defaultServingGrams": { "type": "number" },
+        "isCustom": { "type": "boolean" },
+        "source": {
+          "type": "string",
+          "enum": ["ifct2017", "usda", "off", "web", "builtin", "custom"]
+        },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "id", "name", "category", "diet", "state",
+        "calories", "protein", "carbs", "fat", "fiber", "sugar", "sodiumMg",
+        "defaultServingLabel", "defaultServingGrams", "isCustom",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "MealLogRecord": {
+      "title": "MealLogRecord",
+      "description": "A single logged food or recipe serving entry for a user on a given YYYY-MM-DD date.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "mealType": { "type": "string", "enum": ["breakfast", "lunch", "dinner", "snacks"] },
+        "foodId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "foodName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "diet": { "type": "string", "enum": ["veg", "egg", "non-veg"] },
+        "grams": { "type": "number" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fiber": { "type": "number" },
+        "sugar": { "type": "number" },
+        "sodiumMg": { "type": "number" },
+        "recipeId": { "type": "string", "maxLength": 128 },
+        "loggedAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "id", "date", "mealType", "foodId", "foodName", "diet",
+        "grams", "calories", "protein", "carbs", "fat", "fiber", "sugar", "sodiumMg",
+        "loggedAtMs", "createdAt", "updatedAt"
+      ]
+    },
+    "WaterLogRecord": {
+      "title": "WaterLogRecord",
+      "description": "Daily hydration total in milliliters keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "ml": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "ml", "createdAt", "updatedAt"]
+    },
+    "WeightLogRecord": {
+      "title": "WeightLogRecord",
+      "description": "Body weight measurement in kilograms on a given YYYY-MM-DD date.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "weightKg": { "type": "number" },
+        "note": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "date", "weightKg", "createdAt", "updatedAt"]
+    },
+    "RecipeRecord": {
+      "title": "RecipeRecord",
+      "description": "A user-saved multi-item recipe with up to 25 ingredients and pre-computed nutrition totals.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "diet": { "type": "string", "enum": ["veg", "egg", "non-veg"] },
+        "servings": { "type": "number" },
+        "totalGrams": { "type": "number" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fiber": { "type": "number" },
+        "sugar": { "type": "number" },
+        "sodiumMg": { "type": "number" },
+        "ingredients": {
+          "type": "array",
+          "maxItems": 25,
+          "description": "Bounded list of ingredient references and weights in grams."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "id", "name", "diet", "servings", "totalGrams",
+        "calories", "protein", "carbs", "fat", "fiber", "sugar", "sodiumMg",
+        "ingredients", "createdAt", "updatedAt"
+      ]
+    },
+    "ProfileSettingsRecord": {
+      "title": "ProfileSettingsRecord",
+      "description": "User nutrition targets (including fiber, sugar limit, and sodium limit), calculator profile, and UI theme preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "accent": { "type": "string", "enum": ["blue", "sage", "lavender", "peach"] },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fat": { "type": "number" },
+        "fiber": { "type": "number" },
+        "sugarLimit": { "type": "number" },
+        "sodiumLimitMg": { "type": "number" },
+        "waterMl": { "type": "number" },
+        "weightUnit": { "type": "string", "enum": ["kg", "lb"] },
+        "sex": { "type": "string", "enum": ["male", "female"] },
+        "age": { "type": "number" },
+        "heightCm": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "activity": { "type": "string", "enum": ["sedentary", "light", "moderate", "active", "very_active"] },
+        "objective": { "type": "string", "enum": ["cut", "gentle_cut", "maintain", "lean_bulk", "bulk"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "theme", "accent",
+        "calories", "protein", "carbs", "fat", "fiber", "sugarLimit", "sodiumLimitMg",
+        "waterMl", "weightUnit", "sex", "age", "heightCm", "weightKg", "activity", "objective",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/customFoods/{foodId}": {
+      "schema": { "$ref": "#/entities/FoodRecord" },
+      "description": "User-created custom food products persisted across devices."
+    },
+    "/users/{userId}/foodOverrides/{foodId}": {
+      "schema": { "$ref": "#/entities/FoodRecord" },
+      "description": "User-edited permanent macro overrides for built-in catalog foods."
+    },
+    "/users/{userId}/mealLogs/{entryId}": {
+      "schema": { "$ref": "#/entities/MealLogRecord" },
+      "description": "Daily meal log entries synced across devices."
+    },
+    "/users/{userId}/waterLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/WaterLogRecord" },
+      "description": "Daily hydration logs keyed by YYYY-MM-DD."
+    },
+    "/users/{userId}/weightLogs/{weightId}": {
+      "schema": { "$ref": "#/entities/WeightLogRecord" },
+      "description": "Body weight history entries used for trends and adaptive TDEE."
+    },
+    "/users/{userId}/recipes/{recipeId}": {
+      "schema": { "$ref": "#/entities/RecipeRecord" },
+      "description": "Saved homemade recipes and multi-item meal templates."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ProfileSettingsRecord" },
+      "description": "User goals, calculator profile, and appearance preferences (document ID: profile)."
+    }
+  }
+}

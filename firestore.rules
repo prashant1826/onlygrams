@@ -1,0 +1,471 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in [
+        'dal', 'bread', 'rice', 'tiffin', 'dairy', 'protein', 'sabzi', 'vegetable',
+        'fruit', 'snack', 'nut', 'sweet', 'oil', 'drink', 'packaged', 'restaurant'
+      ];
+    }
+
+    function isValidDiet(diet) {
+      return diet is string && diet in ['veg', 'egg', 'non-veg'];
+    }
+
+    function isValidState(state) {
+      return state is string && state in ['raw', 'cooked', 'packaged', 'ready'];
+    }
+
+    function isValidMealType(mt) {
+      return mt is string && mt in ['breakfast', 'lunch', 'dinner', 'snacks'];
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptionalBarcode(data) {
+      return !('barcode' in data) || (
+        data.barcode is string &&
+        data.barcode.size() <= 14 &&
+        data.barcode.matches('^[0-9]*$')
+      );
+    }
+
+    function isValidOptionalSource(data) {
+      return !('source' in data) || (
+        data.source is string &&
+        data.source in ['ifct2017', 'usda', 'off', 'web', 'builtin', 'custom']
+      );
+    }
+
+    function isValidOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
+    function isValidNumberRange(val, minVal, maxVal) {
+      return val is number && val >= minVal && val <= maxVal;
+    }
+
+    function isValidFoodRecord(data, userId, foodId, expectedIsCustom) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'name', 'category', 'diet', 'state',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+          'defaultServingLabel', 'defaultServingGrams', 'isCustom',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'name', 'brand', 'barcode', 'category', 'diet', 'state',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+          'defaultServingLabel', 'defaultServingGrams', 'isCustom',
+          'source', 'verified', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.id is string && data.id == foodId && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && isValidOptionalString(data, 'brand', 80)
+        && isValidOptionalBarcode(data)
+        && isValidCategory(data.category)
+        && isValidDiet(data.diet)
+        && isValidState(data.state)
+        && isValidNumberRange(data.calories, 0, 950)
+        && isValidNumberRange(data.protein, 0, 100)
+        && isValidNumberRange(data.carbs, 0, 100)
+        && isValidNumberRange(data.fat, 0, 100)
+        && isValidNumberRange(data.fiber, 0, 100)
+        && isValidNumberRange(data.sugar, 0, 100)
+        && isValidNumberRange(data.sodiumMg, 0, 20000)
+        && data.defaultServingLabel is string && data.defaultServingLabel.size() >= 1 && data.defaultServingLabel.size() <= 60
+        && isValidNumberRange(data.defaultServingGrams, 1, 2000)
+        && data.isCustom is bool && data.isCustom == expectedIsCustom
+        && isValidOptionalSource(data)
+        && isValidOptionalBool(data, 'verified')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function allowedFoodUpdateKeys() {
+      return [
+        'name', 'brand', 'barcode', 'category', 'diet', 'state',
+        'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+        'defaultServingLabel', 'defaultServingGrams', 'source', 'verified',
+        'updatedAt'
+      ];
+    }
+
+    function isValidMealLog(data, userId, entryId) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'date', 'mealType', 'foodId', 'foodName', 'diet',
+          'grams', 'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+          'loggedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'date', 'mealType', 'foodId', 'foodName', 'brand', 'diet',
+          'grams', 'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+          'recipeId', 'loggedAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.id is string && data.id == entryId && isValidId(data.id)
+        && isValidDateKey(data.date)
+        && isValidMealType(data.mealType)
+        && data.foodId is string && data.foodId.size() >= 1 && data.foodId.size() <= 128
+        && data.foodName is string && data.foodName.size() >= 1 && data.foodName.size() <= 140
+        && isValidOptionalString(data, 'brand', 80)
+        && isValidOptionalString(data, 'recipeId', 128)
+        && isValidDiet(data.diet)
+        && isValidNumberRange(data.grams, 1, 5000)
+        && isValidNumberRange(data.calories, 0, 10000)
+        && isValidNumberRange(data.protein, 0, 500)
+        && isValidNumberRange(data.carbs, 0, 1000)
+        && isValidNumberRange(data.fat, 0, 500)
+        && isValidNumberRange(data.fiber, 0, 300)
+        && isValidNumberRange(data.sugar, 0, 500)
+        && isValidNumberRange(data.sodiumMg, 0, 30000)
+        && isValidNumberRange(data.loggedAtMs, 0, 9999999999999)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function allowedMealUpdateKeys() {
+      return [
+        'date', 'mealType', 'foodId', 'foodName', 'brand', 'diet',
+        'grams', 'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+        'recipeId', 'loggedAtMs', 'updatedAt'
+      ];
+    }
+
+    function isValidWaterLog(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'date', 'ml', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'date', 'ml', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && isValidDateKey(dateKey) && data.date == dateKey
+        && isValidNumberRange(data.ml, 0, 20000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWeightLog(data, userId, weightId) {
+      return data.keys().hasAll(['ownerId', 'id', 'date', 'weightKg', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'id', 'date', 'weightKg', 'note', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.id is string && data.id == weightId && isValidId(data.id)
+        && isValidDateKey(data.date)
+        && isValidNumberRange(data.weightKg, 20, 350)
+        && isValidOptionalString(data, 'note', 160)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRecipe(data, userId, recipeId) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'name', 'diet', 'servings', 'totalGrams',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+          'ingredients', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'name', 'diet', 'servings', 'totalGrams',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+          'ingredients', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.id is string && data.id == recipeId && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isValidDiet(data.diet)
+        && isValidNumberRange(data.servings, 0.5, 50)
+        && isValidNumberRange(data.totalGrams, 1, 20000)
+        && isValidNumberRange(data.calories, 0, 50000)
+        && isValidNumberRange(data.protein, 0, 2000)
+        && isValidNumberRange(data.carbs, 0, 5000)
+        && isValidNumberRange(data.fat, 0, 2000)
+        && isValidNumberRange(data.fiber, 0, 1000)
+        && isValidNumberRange(data.sugar, 0, 2000)
+        && isValidNumberRange(data.sodiumMg, 0, 100000)
+        && data.ingredients is list && data.ingredients.size() >= 1 && data.ingredients.size() <= 25
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProfileSettings(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'theme', 'accent',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugarLimit', 'sodiumLimitMg',
+          'waterMl', 'weightUnit', 'sex', 'age', 'heightCm', 'weightKg', 'activity', 'objective',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'theme', 'accent',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugarLimit', 'sodiumLimitMg',
+          'waterMl', 'weightUnit', 'sex', 'age', 'heightCm', 'weightKg', 'activity', 'objective',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.theme is string && data.theme in ['dark', 'light']
+        && data.accent is string && data.accent in ['blue', 'sage', 'lavender', 'peach']
+        && isValidNumberRange(data.calories, 800, 8000)
+        && isValidNumberRange(data.protein, 20, 500)
+        && isValidNumberRange(data.carbs, 10, 1000)
+        && isValidNumberRange(data.fat, 15, 350)
+        && isValidNumberRange(data.fiber, 5, 150)
+        && isValidNumberRange(data.sugarLimit, 5, 300)
+        && isValidNumberRange(data.sodiumLimitMg, 500, 10000)
+        && isValidNumberRange(data.waterMl, 500, 15000)
+        && data.weightUnit is string && data.weightUnit in ['kg', 'lb']
+        && data.sex is string && data.sex in ['male', 'female']
+        && isValidNumberRange(data.age, 12, 110)
+        && isValidNumberRange(data.heightCm, 100, 250)
+        && isValidNumberRange(data.weightKg, 20, 350)
+        && data.activity is string && data.activity in ['sedentary', 'light', 'moderate', 'active', 'very_active']
+        && data.objective is string && data.objective in ['cut', 'gentle_cut', 'maintain', 'lean_bulk', 'bulk']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/customFoods/{foodId} {
+      allow get: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(foodId);
+      allow list: if isVerified() && isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(foodId)
+        && isValidFoodRecord(incoming(), userId, foodId, true)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(foodId)
+        && isValidFoodRecord(incoming(), userId, foodId, true)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().isCustom == existing().isCustom
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(allowedFoodUpdateKeys());
+
+      allow delete: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(foodId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/foodOverrides/{foodId} {
+      allow get: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(foodId);
+      allow list: if isVerified() && isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(foodId)
+        && isValidFoodRecord(incoming(), userId, foodId, false)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(foodId)
+        && isValidFoodRecord(incoming(), userId, foodId, false)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().isCustom == existing().isCustom
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(allowedFoodUpdateKeys());
+
+      allow delete: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(foodId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/mealLogs/{entryId} {
+      allow get: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(entryId);
+      allow list: if isVerified() && isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(entryId)
+        && isValidMealLog(incoming(), userId, entryId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(entryId)
+        && isValidMealLog(incoming(), userId, entryId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(allowedMealUpdateKeys());
+
+      allow delete: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(entryId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/waterLogs/{dateKey} {
+      allow get: if isVerified() && isOwner(userId) && isValidId(userId) && isValidDateKey(dateKey);
+      allow list: if isVerified() && isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidWaterLog(incoming(), userId, dateKey)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidWaterLog(incoming(), userId, dateKey)
+        && incoming().ownerId == existing().ownerId
+        && incoming().date == existing().date
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['ml', 'updatedAt']);
+
+      allow delete: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidDateKey(dateKey)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/weightLogs/{weightId} {
+      allow get: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(weightId);
+      allow list: if isVerified() && isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(weightId)
+        && isValidWeightLog(incoming(), userId, weightId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(weightId)
+        && isValidWeightLog(incoming(), userId, weightId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'weightKg', 'note', 'updatedAt']);
+
+      allow delete: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(weightId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/recipes/{recipeId} {
+      allow get: if isVerified() && isOwner(userId) && isValidId(userId) && isValidId(recipeId);
+      allow list: if isVerified() && isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(recipeId)
+        && isValidRecipe(incoming(), userId, recipeId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(recipeId)
+        && isValidRecipe(incoming(), userId, recipeId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'diet', 'servings', 'totalGrams',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'sodiumMg',
+          'ingredients', 'updatedAt'
+        ]);
+
+      allow delete: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(recipeId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isVerified() && isOwner(userId) && isValidId(userId) && settingId == 'profile';
+      allow list: if false;
+
+      allow create: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && settingId == 'profile'
+        && isValidProfileSettings(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerified()
+        && isOwner(userId)
+        && isValidId(userId)
+        && settingId == 'profile'
+        && isValidProfileSettings(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'theme', 'accent',
+          'calories', 'protein', 'carbs', 'fat', 'fiber', 'sugarLimit', 'sodiumLimitMg',
+          'waterMl', 'weightUnit', 'sex', 'age', 'heightCm', 'weightKg', 'activity', 'objective',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

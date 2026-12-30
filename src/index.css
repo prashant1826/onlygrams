@@ -1,0 +1,327 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-wordmark: "Grand Hotel", cursive;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Material You / Pixel Tonal Surface System (Light Mode) */
+:root {
+  --px-surface: #f3f6fc;
+  --px-surface-dim: #e5eaf3;
+  --px-surface-container-low: #eef2f9;
+  --px-surface-container: #ffffff;
+  --px-surface-container-high: #e9eef6;
+  --px-surface-container-highest: #dce3ef;
+
+  --px-on-surface: #1a1c1e;
+  --px-on-surface-variant: #5a606d;
+  --px-outline: #747a88;
+  --px-outline-variant: #d6dde8;
+
+  --px-inverse-surface: #2f3036;
+  --px-inverse-on-surface: #f1f0f4;
+
+  /* Default Pixel Blue accent (Light) */
+  --px-primary: #0b57d0;
+  --px-on-primary: #ffffff;
+  --px-primary-container: #d3e3fd;
+  --px-on-primary-container: #041e49;
+  --px-inverse-primary: #a8c7fa;
+  --px-fab-bg: #d3e3fd;
+  --px-fab-fg: #041e49;
+
+  /* Material You Macro Roles (Light) */
+  --px-cal: #6750a4;
+  --px-protein: #0b57d0;
+  --px-carbs: #146c2e;
+  --px-fat: #b3261e;
+  --px-water: #00639b;
+  --px-danger: #b3261e;
+}
+
+/* Material You / Pixel Tonal Surface System (Dark Mode) */
+.dark {
+  --px-surface: #111318;
+  --px-surface-dim: #0c0e13;
+  --px-surface-container-low: #181b21;
+  --px-surface-container: #1d2026;
+  --px-surface-container-high: #262a32;
+  --px-surface-container-highest: #313640;
+
+  --px-on-surface: #e2e2e9;
+  --px-on-surface-variant: #9da3b0;
+  --px-outline: #737885;
+  --px-outline-variant: #323640;
+
+  --px-inverse-surface: #e2e2e9;
+  --px-inverse-on-surface: #1a1c1e;
+
+  /* Default Pixel Blue accent (Dark) */
+  --px-primary: #a8c7fa;
+  --px-on-primary: #062e6f;
+  --px-primary-container: #004a77;
+  --px-on-primary-container: #c2e7ff;
+  --px-inverse-primary: #0b57d0;
+  --px-fab-bg: #c2e7ff;
+  --px-fab-fg: #003355;
+
+  /* Material You Macro Roles (Dark) */
+  --px-cal: #d0bcff;
+  --px-protein: #a8c7fa;
+  --px-carbs: #6dd58c;
+  --px-fat: #f2b8b5;
+  --px-water: #7fcfff;
+  --px-danger: #f2b8b5;
+}
+
+/* Dynamic Material You Wallpaper & Style Accent Palettes */
+[data-accent="sage"] {
+  --px-primary: #146c2e;
+  --px-on-primary: #ffffff;
+  --px-primary-container: #c4eed0;
+  --px-on-primary-container: #072711;
+  --px-inverse-primary: #8cd8a8;
+  --px-fab-bg: #c4eed0;
+  --px-fab-fg: #072711;
+}
+.dark[data-accent="sage"] {
+  --px-primary: #8cd8a8;
+  --px-on-primary: #063b1e;
+  --px-primary-container: #12512c;
+  --px-on-primary-container: #c4eed0;
+  --px-inverse-primary: #146c2e;
+  --px-fab-bg: #c4eed0;
+  --px-fab-fg: #063b1e;
+}
+
+[data-accent="lavender"] {
+  --px-primary: #6750a4;
+  --px-on-primary: #ffffff;
+  --px-primary-container: #eaddff;
+  --px-on-primary-container: #21005d;
+  --px-inverse-primary: #d0bcff;
+  --px-fab-bg: #eaddff;
+  --px-fab-fg: #21005d;
+}
+.dark[data-accent="lavender"] {
+  --px-primary: #d0bcff;
+  --px-on-primary: #381e72;
+  --px-primary-container: #4f378b;
+  --px-on-primary-container: #eaddff;
+  --px-inverse-primary: #6750a4;
+  --px-fab-bg: #eaddff;
+  --px-fab-fg: #381e72;
+}
+
+[data-accent="peach"] {
+  --px-primary: #a23b18;
+  --px-on-primary: #ffffff;
+  --px-primary-container: #ffdbd0;
+  --px-on-primary-container: #380c00;
+  --px-inverse-primary: #ffb59d;
+  --px-fab-bg: #ffdbd0;
+  --px-fab-fg: #380c00;
+}
+.dark[data-accent="peach"] {
+  --px-primary: #ffb59d;
+  --px-on-primary: #5f1500;
+  --px-primary-container: #7d2d11;
+  --px-on-primary-container: #ffdbd0;
+  --px-inverse-primary: #a23b18;
+  --px-fab-bg: #ffdbd0;
+  --px-fab-fg: #5f1500;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--px-surface);
+  }
+
+  body {
+    background-color: var(--px-surface);
+    color: var(--px-on-surface);
+    transition: background-color 220ms cubic-bezier(0.2, 0, 0, 1),
+      color 220ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  /* Material 3 Expressive Range Slider */
+  input[type="range"].m3-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--px-surface-container-highest);
+    outline: none;
+  }
+
+  input[type="range"].m3-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: var(--px-primary);
+    border: 3px solid var(--px-surface-container);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    transition: transform 140ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  input[type="range"].m3-slider::-webkit-slider-thumb:active {
+    transform: scale(1.18);
+  }
+
+  input[type="range"].m3-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: var(--px-primary);
+    border: 3px solid var(--px-surface-container);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Material 3 Emphasized Easing & Motions */
+@keyframes sheet-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes view-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pill-expand {
+  from {
+    transform: scaleX(0.5);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes snackbar-in {
+  from {
+    transform: translateY(14px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheet-up 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.animate-view-in {
+  animation: view-in 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.animate-pill-expand {
+  animation: pill-expand 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.animate-snackbar-in {
+  animation: snackbar-in 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Subtle Material 3 tactile press feedback */
+.m3-press {
+  transition: transform 140ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 180ms cubic-bezier(0.2, 0, 0, 1),
+    color 180ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 180ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 150ms ease;
+}
+
+.m3-press:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-view-in,
+  .animate-fade-in,
+  .animate-pill-expand,
+  .animate-snackbar-in {
+    animation: none;
+  }
+  .m3-press:active {
+    transform: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.35rem);
+}

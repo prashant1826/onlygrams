@@ -1,0 +1,15 @@
+{
+	"appId": "com.onlygrams.app",
+	"appName": "OnlyGrams",
+	"webDir": "dist",
+	"backgroundColor": "#111318",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": false
+	},
+	"android": {
+		"allowMixedContent": false,
+		"captureInput": true,
+		"backgroundColor": "#111318"
+	}
+}
